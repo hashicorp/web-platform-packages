@@ -4,7 +4,7 @@
  */
 
 import path from 'path'
-import grayMatter from 'gray-matter'
+import { parseFrontmatter } from './parse-frontmatter'
 import { fetchDevPluginDocs } from './fetch-dev-plugin-docs'
 import { fetchPluginDocs } from './fetch-plugin-docs'
 import { PluginFile, PluginManifestEntry } from './types'
@@ -62,7 +62,7 @@ export async function resolvePluginDocs(pluginManifest: PluginManifestEntry[]) {
         const isIndexFile = basename === 'index'
         const urlPath = isIndexFile ? dirUrl : path.join(dirUrl, basename)
         // parse title, either from frontmatter or file name
-        const { data: frontmatter } = grayMatter(fileString)
+        const { data: frontmatter } = parseFrontmatter(fileString)
         const { nav_title, sidebar_title } = frontmatter
         const title = nav_title || sidebar_title || basename
         // construct sourceUrl (used for "Edit this page" link)
