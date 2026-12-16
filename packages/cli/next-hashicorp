@@ -446,10 +446,14 @@ program
   .command('graphiql')
   .description("Launch Dato's GraphiQL in-browser IDE")
   .action(() => {
-    open(
-      `https://cda-explorer.datocms.com/?apitoken=${datoApiConfig.headers.Authorization}`,
-      { url: true }
-    )
+    const token = datoApiConfig.headers.Authorization
+    if (!token) {
+      console.error(
+        'HASHI_DATO_TOKEN is not set. Export it, or pass `dato.token` to the platform-nextjs-plugin, before running graphiql.'
+      )
+      process.exit(1)
+    }
+    open(`https://cda-explorer.datocms.com/?apitoken=${token}`, { url: true })
   })
 
 /**

@@ -3,8 +3,22 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
+process.env.HASHI_DATO_TOKEN = 'test-token'
+
 const config = require('./config')
 const withHashicorp = require('@hashicorp/platform-nextjs-plugin')
+
+test('sends no Authorization header when no token is configured', () => {
+  const oldToken = process.env.HASHI_DATO_TOKEN
+  delete process.env.HASHI_DATO_TOKEN
+  jest.resetModules()
+  expect(require('./config').headers).toEqual({})
+  process.env.HASHI_DATO_TOKEN = oldToken
+})
+
+test('uses the token from the environment', () => {
+  expect(config.headers.Authorization).toBe('test-token')
+})
 
 test('returns the correct url based on the environment', async () => {
   // first we test the default url

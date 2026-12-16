@@ -11,9 +11,12 @@ let url = process.env.HASHI_DATO_ENVIRONMENT
 
 if (process.env.HASHI_ENV === 'preview') url += '/preview'
 
-const token = process.env.HASHI_DATO_TOKEN || '2f7896a6b4f1948af64900319aed60'
+// There is intentionally no default token. Importing this module must not
+// throw (the CLI requires it for unrelated commands), so a missing token
+// results in no Authorization header and the API rejects the request.
+const token = process.env.HASHI_DATO_TOKEN
 
 module.exports = {
   url,
-  headers: { Authorization: token },
+  headers: token ? { Authorization: token } : {},
 }

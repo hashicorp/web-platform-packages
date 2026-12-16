@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
+process.env.HASHI_DATO_TOKEN = 'test-token'
+
 const rivet = require('./')
 const config = require('./config')
 
