@@ -3,10 +3,21 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
+import fs from 'fs'
 import path from 'path'
 import { remark } from 'remark'
 import remarkMdx from 'remark-mdx'
 import { readSync } from 'to-vfile'
+
+function isInsideDirectory(target, directory) {
+  const relative = path.relative(directory, target)
+  return (
+    relative === '' ||
+    (relative !== '..' &&
+      !relative.startsWith(`..${path.sep}`) &&
+      !path.isAbsolute(relative))
+  )
+}
 
 function flatMap(ast, fn) {
   return transform(ast, 0, null)[0]
@@ -43,12 +54,27 @@ export default function includeMarkdownPlugin({
       if (!includeMatch) return [node]
 
       // read the file contents
-      const includePath = path.join(
-        resolveFrom || file.dirname,
-        includeMatch[1]
-      )
+      const baseDir = resolveFrom || file.dirname
+      const includePath = path.join(baseDir, includeMatch[1])
+      // includes may only read files inside the allowed root: `resolveFrom`
+      // when it is set, otherwise the current working directory
+      const allowedRoot = path.resolve(resolveFrom || process.cwd())
+      if (!isInsideDirectory(includePath, allowedRoot)) {
+        throw new Error(
+          `The @include path '${includeMatch[1]}' resolves outside of the allowed directory.\n\nInclude Location: ${file.path}:${node.position.start.line}:${node.position.start.column}`
+        )
+      }
       let includeContents
       try {
+        // resolve symlinks so a link inside the root cannot point outside it
+        if (
+          !isInsideDirectory(
+            fs.realpathSync(includePath),
+            fs.realpathSync(allowedRoot)
+          )
+        ) {
+          throw new Error('outside')
+        }
         includeContents = readSync(includePath, 'utf8')
       } catch (err) {
         throw new Error(

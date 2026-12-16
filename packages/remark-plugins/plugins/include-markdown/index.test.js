@@ -63,13 +63,8 @@ describe('include-markdown', () => {
     const tree = includeMarkdown({ resolveFrom, resolveMdx: true })(rawTree)
     // Expect the custom component to appear in the resulting tree as JSX
     expect(tree.children.length).toBe(5)
-    const [
-      beforeP,
-      includedText,
-      nestedText,
-      nestedComponent,
-      afterP,
-    ] = tree.children
+    const [beforeP, includedText, nestedText, nestedComponent, afterP] =
+      tree.children
     expect(beforeP.children[0].value).toBe('hello')
     expect(includedText.children[0].value).toBe('text at depth one')
     expect(nestedText.children[0].value).toBe('some text in a nested include')
@@ -112,6 +107,21 @@ describe('include-markdown', () => {
           loadFixture('resolve-from.expected').contents
         )
       })
+  })
+  test('rejects includes that escape the resolveFrom directory', () => {
+    expect(() =>
+      remark()
+        .use(includeMarkdown, {
+          resolveFrom: path.join(__dirname, 'fixtures/nested'),
+        })
+        .processSync(loadFixture('escape'))
+    ).toThrow(/resolves outside of the allowed directory/)
+  })
+
+  test('rejects includes that escape the working directory when resolveFrom is unset', () => {
+    expect(() =>
+      remark().use(includeMarkdown).processSync(loadFixture('escape'))
+    ).toThrow(/resolves outside of the allowed directory/)
   })
 })
 
